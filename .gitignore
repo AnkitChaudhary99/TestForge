@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# TestForge generated files
+storage/screenshots/*
+storage/reports/*
+storage/logs/*
+
+# Keep storage directories
+!storage/screenshots/.gitkeep
+!storage/reports/.gitkeep
+!storage/logs/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+*.tmp
+*.tsbuildinfo

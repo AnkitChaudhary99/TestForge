@@ -1,0 +1,16 @@
+{
+  "name": "testforge",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/frontend",
+    "apps/backend",
+    "packages/agent",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:frontend": "npm run dev --workspace=@testforge/frontend",
+    "dev:backend": "npm run dev --workspace=@testforge/backend",
+    "build": "npm run build --workspaces --if-present"
+  }
+}
