@@ -3,11 +3,24 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
   "dependencies": {
-    "@google/genai": "^3.7.0",
-    "@langchain/core": "^1.5.2",
-    "@langchain/langgraph": "^1.7.7",
-    "playwright": "^1.65.2",
-    "zod": "^4.6.7"
+    "@google/genai": "^0.14.1",
+    "@langchain/core": "^0.3.42",
+    "@langchain/langgraph": "^0.2.57",
+    "@testforge/shared": "*",
+    "playwright": "^1.50.1",
+    "zod": "^3.24.1"
   }
 }

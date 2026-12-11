@@ -2,15 +2,29 @@
   "name": "testforge",
   "version": "1.0.0",
   "private": true,
+  "description": "TestForge - Autonomous AI-Powered Software Testing Platform",
   "workspaces": [
-    "apps/frontend",
-    "apps/backend",
-    "packages/agent",
-    "packages/shared"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
-    "dev:frontend": "npm run dev --workspace=@testforge/frontend",
-    "dev:backend": "npm run dev --workspace=@testforge/backend",
-    "build": "npm run build --workspaces --if-present"
+    "dev": "concurrently -n backend,frontend -c cyan,magenta \"npm run dev -w @testforge/backend\" \"npm run dev -w @testforge/frontend\"",
+    "dev:backend": "npm run dev -w @testforge/backend",
+    "dev:frontend": "npm run dev -w @testforge/frontend",
+    "build": "npm run build -w @testforge/shared && npm run build -w @testforge/agent && npm run build -w @testforge/backend && npm run build -w @testforge/frontend",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
+    "prisma:push": "prisma db push --schema=prisma/schema.prisma",
+    "prisma:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "typecheck": "npm run typecheck -w @testforge/shared && npm run typecheck -w @testforge/agent && npm run typecheck -w @testforge/backend && npm run typecheck -w @testforge/frontend"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "concurrently": "^9.1.0",
+    "prisma": "^6.2.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
   }
 }

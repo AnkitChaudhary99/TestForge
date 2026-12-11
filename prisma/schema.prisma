@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  testRuns TestRun[]
+}
+
+model TestRun {
+  id            String   @id @default(cuid())
+  userId        String?
+  targetUrl     String
+  status        String   @default("queued")
+  configuration Json
+  startedAt     DateTime?
+  completedAt   DateTime?
+  duration      Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user            User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  discoveredPages DiscoveredPage[]
+  testCases       TestCase[]
+  agentExecutions AgentExecution[]
+  screenshots     Screenshot[]
+  report          TestReport?
+  logs            ExecutionLog[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+  @@index([targetUrl])
+}
+
+model DiscoveredPage {
+  id           String   @id @default(cuid())
+  runId        String
+  url          String
+  title        String
+  depth        Int      @default(0)
+  pageMetadata Json
+  discoveredAt DateTime @default(now())
+
+  run      TestRun             @relation(fields: [runId], references: [id], onDelete: Cascade)
+  elements DiscoveredElement[]
+
+  @@index([runId])
+  @@index([runId, url])
+}
+
+model DiscoveredElement {
+  id              String  @id @default(cuid())
+  pageId          String
+  elementKey      String
+  elementType     String
+  role            String?
+  accessibleName  String?
+  label           String?
+  placeholder     String?
+  visibleText     String?
+  testId          String?
+  locatorMetadata Json
+  properties      Json
+
+  page DiscoveredPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+  @@index([elementType])
+}
+
+model TestCase {
+  id              String  @id @default(cuid())
+  runId           String
+  testId          String
+  name            String
+  description     String
+  category        String  @default("functional")
+  priority        String
+  status          String  @default("pending")
+  recoveryStatus  String  @default("not_needed")
+  startUrl        String
+  expectedOutcome String
+  duration        Int?
+  createdAt       DateTime @default(now())
+
+  run             TestRun           @relation(fields: [runId], references: [id], onDelete: Cascade)
+  steps           TestStep[]
+  failureAnalysis FailureAnalysis?
+  recoveryAttempts RecoveryAttempt[]
+  screenshots     Screenshot[]
+
+  @@unique([runId, testId])
+  @@index([runId])
+  @@index([status])
+}
+
+model TestStep {
+  id               String  @id @default(cuid())
+  testCaseId       String
+  stepNumber       Int
+  action           String
+  target           Json?
+  input            String?
+  expectedResult   String
+  actualResult     String?
+  status           String  @default("pending")
+  errorMessage     String?
+  resolvedStrategy String?
+  durationMs       Int?
+
+  testCase    TestCase     @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  screenshots Screenshot[]
+
+  @@unique([testCaseId, stepNumber])
+  @@index([testCaseId])
+}
+
+model AgentExecution {
+  id          String    @id @default(cuid())
+  runId       String
+  agentName   String
+  status      String    @default("waiting")
+  message     String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  output      Json?
+
+  run TestRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, agentName])
+  @@index([runId])
+}
+
+model FailureAnalysis {
+  id               String   @id @default(cuid())
+  testCaseId       String   @unique
+  failedStepNumber Int
+  category         String
+  certainty        String
+  explanation      String
+  expected         String
+  actual           String
+  rootCause        String
+  evidence         Json
+  recommendation   String
+  confidence       String
+  createdAt        DateTime @default(now())
+
+  testCase TestCase @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+}
+
+model RecoveryAttempt {
+  id               String   @id @default(cuid())
+  testCaseId       String
+  attemptNumber    Int
+  strategy         String
+  status           String
+  result           String
+  resolvedStrategy String?
+  durationMs       Int?
+  createdAt        DateTime @default(now())
+
+  testCase TestCase @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+
+  @@index([testCaseId])
+}
+
+model Screenshot {
+  id         String   @id @default(cuid())
+  runId      String
+  testCaseId String?
+  testStepId String?
+  label      String
+  filePath   String
+  publicUrl  String
+  capturedAt DateTime @default(now())
+
+  run      TestRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  testCase TestCase? @relation(fields: [testCaseId], references: [id], onDelete: SetNull)
+  testStep TestStep? @relation(fields: [testStepId], references: [id], onDelete: SetNull)
+
+  @@index([runId])
+  @@index([testCaseId])
+}
+
+model TestReport {
+  id          String   @id @default(cuid())
+  runId       String   @unique
+  htmlPath    String
+  jsonPath    String
+  summary     Json
+  generatedAt DateTime @default(now())
+
+  run TestRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+}
+
+model ExecutionLog {
+  id        String   @id @default(cuid())
+  runId     String
+  timestamp DateTime @default(now())
+  level     String
+  agentName String?
+  message   String
+  data      Json?
+
+  run TestRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, timestamp])
+}
